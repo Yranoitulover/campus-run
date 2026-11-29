@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>跑得了 · 校园跑问题申诉与统计平台</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ================= 顶栏 ================= -->
+<header class="topbar">
+  <div class="wrap bar">
+    <a class="brand" href="#" data-view="submit">
+      <span class="mark">跑</span>
+      <span class="brand-text">
+        <b>跑得了</b>
+        <i>校园跑问题申诉与统计平台</i>
+      </span>
+    </a>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-view="submit">提交申诉</button>
+      <button class="tab" data-view="mine">我的申诉<span class="dot" id="mineCount">0</span></button>
+      <button class="tab" data-view="board">数据看板</button>
+      <button class="tab" data-view="advice">整改建议</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 演示数据提示 -->
+  <div class="notice" id="demoNotice">
+    <span class="notice-ico">i</span>
+    <div>
+      <b>当前为演示原型。</b>首次打开已内置 42 条模拟申诉用于展示统计效果，你可以随时在「数据看板」中清空，或直接提交自己的申诉。
+      数据保存在本机浏览器中，不会上传到任何服务器。
+    </div>
+    <button class="notice-x" id="closeNotice" aria-label="关闭">×</button>
+  </div>
+
+  <!-- ================= 1. 提交申诉 ================= -->
+  <section class="view active" id="view-submit">
+    <div class="hero">
+      <h1>跑完却没成绩？<br class="only-mobile" />在这里说清楚。</h1>
+      <p>成绩没录入、里程对不上、打卡点识别不了……把你的问题提交上来。每一条申诉都会被归类统计，形成给开发方的整改依据。</p>
+      <div class="hero-stats" id="heroStats"></div>
+    </div>
+
+    <div class="grid-2">
+      <form class="card form" id="appealForm" novalidate>
+        <div class="card-head">
+          <h2>填写申诉</h2>
+          <span class="hint">带 <em>*</em> 为必填，约 1 分钟</span>
+        </div>
+
+        <div class="field-row">
+          <label class="field">
+            <span class="label">姓名 / 昵称</span>
+            <input type="text" id="fName" placeholder="可留空，默认匿名" />
+          </label>
+          <label class="field">
+            <span class="label">学院 / 班级</span>
+            <input type="text" id="fClass" placeholder="例如：计算机 2301" />
+          </label>
+        </div>
+
+        <div class="field-row">
+          <label class="field">
+            <span class="label">使用的校园跑 App <em>*</em></span>
+            <select id="fApp">
+              <option value="">请选择</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="label">问题发生日期 <em>*</em></span>
+            <input type="date" id="fDate" />
+          </label>
+        </div>
+
+        <div class="field">
+          <span class="label">问题类型 <em>*</em><small>（可多选，最多 3 项）</small></span>
+          <div class="chips" id="typeChips"></div>
+        </div>
+
+        <label class="field">
+          <span class="label">具体描述 <em>*</em></span>
+          <textarea id="fDesc" rows="4" maxlength="300"
+            placeholder="例如：11 月 20 日晚上跑了 2.4 公里，App 显示“轨迹异常”判为无效，但配速和路线都正常。"></textarea>
+          <span class="counter"><span id="descCount">0</span>/300</span>
+        </label>
+
+        <label class="field">
+          <span class="label">你希望的解决方式</span>
+          <select id="fExpect">
+            <option value="补录成绩">补录成绩</option>
+            <option value="给予重跑机会">给予重跑机会</option>
+            <option value="修正里程数据">修正里程数据</option>
+            <option value="修复软件问题">修复软件问题</option>
+            <option value="只要解释原因">只要解释原因</option>
+          </select>
+        </label>
+
+        <div class="form-foot">
+          <button type="submit" class="btn primary lg" id="btnSubmit">提交申诉</button>
+          <button type="button" class="btn ghost" id="btnReset">重置</button>
+          <span class="form-msg" id="formMsg"></span>
+        </div>
+      </form>
+
+      <aside class="side">
+        <div class="card tip">
+          <h3>提交前，先自查这 3 件事</h3>
+          <ol>
+            <li><b>确认已保存轨迹。</b>跑完别急着退出 App，等“上传成功”提示出现。</li>
+            <li><b>截图留存证据。</b>轨迹图、配速、时间、异常提示都要截，申诉时附上更有说服力。</li>
+            <li><b>别重复提交。</b>同一问题提交一次即可，重复记录会拉低统计可信度。</li>
+          </ol>
+        </div>
+
+        <div class="card mini-board">
+          <h3>最近大家在抱怨什么</h3>
+          <div id="miniTypes" class="mini-list"></div>
+          <button class="link" data-view="board">查看完整数据看板 →</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= 2. 我的申诉 ================= -->
+  <section class="view" id="view-mine">
+    <div class="page-head">
+      <div>
+        <h1>我的申诉</h1>
+        <p class="sub" id="mineSub">本机共 0 条记录</p>
+      </div>
+      <div class="page-actions">
+        <select id="mineFilter" class="input">
+          <option value="all">全部状态</option>
+          <option value="待处理">待处理</option>
+          <option value="处理中">处理中</option>
+          <option value="已解决">已解决</option>
+        </select>
+        <button class="btn" id="btnExportMine">导出我的申诉</button>
+      </div>
+    </div>
+
+    <div id="mineList" class="list"></div>
+    <div class="empty hidden" id="mineEmpty">
+      <div class="empty-ico">📭</div>
+      <h3>还没有提交过申诉</h3>
+      <p>提交后会在这里看到处理进度。</p>
+      <button class="btn primary" data-view="submit">去提交第一条</button>
+    </div>
+  </section>
+
+  <!-- ================= 3. 数据看板 ================= -->
+  <section class="view" id="view-board">
+    <div class="page-head">
+      <div>
+        <h1>数据看板</h1>
+        <p class="sub">把所有申诉汇总成看得懂的问题分布，作为要求开发方整改的依据</p>
+      </div>
+      <div class="page-actions">
+        <button class="btn" id="btnExportAll">导出全部数据 (CSV)</button>
+        <button class="btn danger" id="btnClear">清空数据</button>
+      </div>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><h2>问题类型分布</h2><span class="hint">按申诉条数统计</span></div>
+        <div class="chart" id="typeChart"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>各 App 问题占比</h2><span class="hint">看出哪家问题最集中</span></div>
+        <div class="donut-wrap">
+          <div class="donut" id="appDonut"></div>
+          <div class="legend" id="appLegend"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>近 14 天申诉趋势</h2><span class="hint">柱高=当天申诉条数</span></div>
+      <div class="trend" id="trendChart"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><h2>问题 × App 高频组合</h2><span class="hint">哪款 App 的哪类问题最集中</span></div>
+        <div class="chart" id="comboChart"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>处理进度</h2><span class="hint">模拟校方/开发方处理</span></div>
+        <div class="progress-wrap" id="statusChart"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 4. 整改建议 ================= -->
+  <section class="view" id="view-advice">
+    <div class="page-head">
+      <div>
+        <h1>给开发方的整改建议书</h1>
+        <p class="sub">根据当前统计自动生成，可一键复制发给老师或厂商</p>
+      </div>
+      <div class="page-actions">
+        <button class="btn" id="btnCopyAdvice">复制全文</button>
+        <button class="btn primary" id="btnPrint">打印 / 存为 PDF</button>
+      </div>
+    </div>
+
+    <article class="card report" id="report"></article>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>跑得了 · 校园跑问题申诉与统计平台</span>
+    <span class="sep">·</span>
+    <span>课程作品原型，数据仅存本机</span>
+    <span class="sep">·</span>
+    <span>不替代学校官方申诉渠道</span>
+  </div>
+</footer>
+
+<!-- 提交成功弹层 -->
+<div class="modal-mask hidden" id="modal">
+  <div class="modal">
+    <div class="modal-ico">✓</div>
+    <h3>申诉已记录</h3>
+    <p>单号 <b id="okId">—</b></p>
+    <p class="muted" id="okTip"></p>
+    <div class="modal-actions">
+      <button class="btn" id="btnGoMine">查看我的申诉</button>
+      <button class="btn primary" id="btnAgain">再提交一条</button>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
