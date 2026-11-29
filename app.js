@@ -139,6 +139,15 @@ function toggleType(name) {
     state.pickedTypes.add(name);
   }
   renderChips();
+  syncOtherDetailField();
+}
+
+// 选中「其他问题」时显示补充输入框，否则隐藏
+function syncOtherDetailField() {
+  const field = $("#otherDetailField");
+  if (!field) return;
+  const hasOther = state.pickedTypes.has("其他问题");
+  field.classList.toggle("hidden", !hasOther);
 }
 
 /* ---------------- 提交 ---------------- */
@@ -156,6 +165,12 @@ function submitForm(e) {
   if (state.pickedTypes.size === 0) { msg.textContent = "请至少选择一个问题类型"; return; }
   if (desc.length < 10) { msg.textContent = "描述太短了，请至少写 10 个字，方便判断问题"; $("#fDesc").focus(); return; }
 
+  // 若勾选了「其他问题」，必须填写具体说明
+  const otherDetail = $("#fOtherDetail") ? $("#fOtherDetail").value.trim() : "";
+  if (state.pickedTypes.has("其他问题") && !otherDetail) {
+    msg.textContent = "请填写「其他问题」的具体说明"; $("#fOtherDetail").focus(); return;
+  }
+
   const now = Date.now();
   const rec = {
     id: makeId(now, state.records.length + Math.floor(Math.random() * 900)),
@@ -164,6 +179,7 @@ function submitForm(e) {
     klass: $("#fClass").value.trim(),
     app,
     types: [...state.pickedTypes],
+    otherDetail: otherDetail || "",
     date,
     desc,
     expect: $("#fExpect").value,
@@ -188,6 +204,7 @@ function resetForm() {
   $("#appealForm").reset();
   state.pickedTypes.clear();
   renderChips();
+  syncOtherDetailField();
   $("#fDate").value = todayStr();
   $("#descCount").textContent = "0";
   $("#formMsg").textContent = "";
@@ -221,6 +238,7 @@ function renderMine() {
         <span class="badge ${cls(r.status)}">${esc(r.status)}</span>
       </div>
       <div class="item-types">${r.types.map(t => `<span class="tchip">${esc(t)}</span>`).join("")}</div>
+      ${r.otherDetail ? `<p class="item-other">其他问题说明：${esc(r.otherDetail)}</p>` : ""}
       <p class="item-desc">${esc(r.desc)}</p>
       <div class="item-meta">
         <span>${esc(r.app)}</span>
@@ -465,7 +483,7 @@ function download(filename, text) {
 }
 
 function toCSV(rows) {
-  const head = ["单号", "提交时间", "姓名", "班级", "App", "问题类型", "发生日期", "描述", "期望", "状态"];
+  const head = ["单号", "提交时间", "姓名", "班级", "App", "问题类型", "其他问题说明", "发生日期", "描述", "期望", "状态"];
   const body = rows.map(r => [
     r.id,
     new Date(r.createdAt).toLocaleString("zh-CN"),
@@ -473,6 +491,7 @@ function toCSV(rows) {
     r.klass || "",
     r.app,
     r.types.join(" / "),
+    r.otherDetail || "",
     r.date,
     r.desc.replace(/"/g, '""'),
     r.expect,
